@@ -62,3 +62,7 @@ scratch in that session.
 - Forecast length 275 ≤ 280, non-empty, single price number, names the
   target hour (21:00 WIB, 5 Dec 2026), the key levels, and the
   invalidation condition.
+- 2026-12-04 revision (comment-only): header in `main.ts` now documents
+  the forecast approach and an inline comment notes the retracement
+  target; two re-runs produce output byte-identical to the prior
+  `entry.txt` (sha256 b9bf2495…, 275 bytes).

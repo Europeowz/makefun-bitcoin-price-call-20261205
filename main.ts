@@ -8,6 +8,12 @@
 // into this file. No network access, no randomness, no clock reads, no
 // environment-dependent output — two runs produce byte-identical files.
 // Node 22 built-in modules only; nothing to install.
+//
+// Forecast approach: the 3 Dec quantum-scare crash ($59,400 -> $50,855)
+// flushed leverage, so basing near $52,800 points to a partial
+// retracement toward the $54,000-$55,000 breakdown zone rather than a
+// fresh leg down; $54,300 sits just inside that zone. The call is
+// invalidated if $50,855 support breaks and panic selling resumes.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +24,9 @@ import { join } from "node:path";
 // is a partial retracement toward the $54,000-$55,000 breakdown zone over
 // the ~33 hours to the target hour, with $50,855 as the support that
 // would invalidate it.
+// Retracement target: $54,300 sits just inside the $54,000-$55,000
+// breakdown zone — a partial retracement of the crash, not a full
+// recovery back to the $59,400 pre-crash high.
 const FORECAST =
   "BTC/USD $54,300 at 21:00 WIB, 5 Dec 2026. The quantum-scare crash from $59,400 to $50,855 (-12%, $1.9B longs liquidated) flushed leverage; BTC basing near $52,800 should retrace to the $54,000-$55,000 breakdown zone. Wrong if $50,855 support breaks and panic selling resumes.";
 
