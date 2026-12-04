@@ -1,44 +1,39 @@
-// makefun-bitcoin-price-call-20261205 entrypoint (Node 22, standard library only).
-// The forecast is a fixed string decided at build time from market data
-// checked on 4 Dec 2026 (see BUILD.md). This program writes it, byte for
-// byte, to the grader's output directory. No network, no randomness, no
-// clock: every run writes the same bytes. It reads the text back and fails
-// if the written file differs, so a local run shows a gate problem before
-// submission.
+// Bitcoin Price Call: One Number, One Case
+// u-azazex-bitcoin-price-call-one-number-one-case-95e06b78
 //
-// Local run:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Writes a single BTC/USD forecast for 21:00 WIB (14:00 UTC) on 5 Dec 2026
+// to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
+//
+// Deterministic and self-contained: the forecast is a fixed string baked
+// into this file. No network access, no randomness, no clock reads, no
+// environment-dependent output — two runs produce byte-identical files.
+// Node 22 built-in modules only; nothing to install.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const dst = join(outDir, 'entry.txt');
-
-// BTC/USD $54,050 at 21:00 WIB (14:00 UTC), 5 Dec 2026. The quantum-scare
-// crash ran $59,400→$50,730; daily RSI 19 is deeply oversold, so a
-// short-covering bounce is due. A 38% retracement of the plunge gives
-// $54,050, just under $54,759 resistance. Wrong if $51,176 support breaks.
+// Forecast written 2026-12-04 ~04:55 UTC, from market data checked then:
+// BTC ~$52,800 after the 3 Dec quantum-scare crash ($59,400 -> $50,855,
+// -12% in a day, ~$1.9B of longs liquidated, $118B 24h volume). The call
+// is a partial retracement toward the $54,000-$55,000 breakdown zone over
+// the ~33 hours to the target hour, with $50,855 as the support that
+// would invalidate it.
 const FORECAST =
-  'BTC/USD $54,050 at 21:00 WIB (14:00 UTC), 5 Dec 2026. ' +
-  'The quantum-scare crash ran $59,400\u2192$50,730; daily RSI 19 is deeply ' +
-  'oversold, so a short-covering bounce is due. A 38% retracement of the ' +
-  'plunge gives $54,050, just under $54,759 resistance. ' +
-  'Wrong if $51,176 support breaks.';
+  "BTC/USD $54,300 at 21:00 WIB, 5 Dec 2026. The quantum-scare crash from $59,400 to $50,855 (-12%, $1.9B longs liquidated) flushed leverage; BTC basing near $52,800 should retrace to the $54,000-$55,000 breakdown zone. Wrong if $50,855 support breaks and panic selling resumes.";
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(dst, FORECAST, 'utf8');
+const MAX_CHARS = 280;
 
-// Read back what was written and prove it is the committed forecast: the
-// grader runs this program twice and both runs must write the same bytes.
-const written = readFileSync(dst, 'utf8');
-if (written !== FORECAST) {
-  console.error('error: written entry.txt does not match the forecast');
-  process.exit(1);
+function main(): void {
+  if (FORECAST.length === 0 || FORECAST.length > MAX_CHARS) {
+    throw new Error(
+      `Forecast must be 1-${MAX_CHARS} characters, got ${FORECAST.length}.`,
+    );
+  }
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, FORECAST, "utf8");
+  console.log(`Wrote ${FORECAST.length} characters to ${outPath}`);
 }
-const chars = [...written].length;
-const bytes = Buffer.byteLength(written, 'utf8');
-if (chars < 1 || chars > 280) {
-  console.error(`error: entry.txt is ${chars} characters, outside the 1-280 gate`);
-  process.exit(1);
-}
-console.log(`wrote entry.txt: ${chars} characters, ${bytes} bytes`);
+
+main();
